@@ -1,6 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, Button, Image } from "react-native";
+import * as ImagePicker from "expo-image-picker";
 
 const server = "http://192.168.0.42:3000/health";
 
@@ -8,6 +9,15 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [backend, setBackend] = useState("");
   const [error, setError] = useState("");
+  const [photo, setPhoto] = useState<string | null>(null);
+
+  async function pickImage() {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+    });
+    if (result.canceled) return;
+    setPhoto(result.assets[0].uri);
+  }
 
   useEffect(() => {
     async function getBackend() {
@@ -36,7 +46,13 @@ export default function App() {
   return (
     <View style={styles.container}>
       <Text>hey look bugs!</Text>
-      <Text>Backend: {loading ? "checking status" : error ? error : backend}</Text>
+      <Text>
+        Backend: {loading ? "checking status" : error ? error : backend}
+      </Text>
+      <Button title="Choose Image" onPress={pickImage} />
+      {photo && (
+        <Image source={{ uri: photo }} style={{ width: 300, height: 300 }} />
+      )}
       <StatusBar style="auto" />
     </View>
   );
