@@ -1,6 +1,6 @@
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View, Button, Image } from "react-native";
+import { StyleSheet, Text, View, Button, Image, Alert } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 
 const server = "http://192.168.0.42:3000/health";
@@ -15,6 +15,17 @@ export default function App() {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
     });
+    if (result.canceled) return;
+    setPhoto(result.assets[0].uri);
+  }
+
+  async function takePhoto() {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (permission.granted === false) {
+      Alert.alert("Camera Access Denied", "Please allow access to camera from your phone's settings to take a photo");
+      return;
+    }
+    const result = await ImagePicker.launchCameraAsync();
     if (result.canceled) return;
     setPhoto(result.assets[0].uri);
   }
@@ -50,6 +61,7 @@ export default function App() {
         Backend: {loading ? "checking status" : error ? error : backend}
       </Text>
       <Button title="Choose Image" onPress={pickImage} />
+      <Button title="Take a new photo" onPress={takePhoto} />
       {photo && (
         <Image source={{ uri: photo }} style={{ width: 300, height: 300 }} />
       )}
