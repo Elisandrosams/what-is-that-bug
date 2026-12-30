@@ -3,14 +3,18 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, View, Button, Image, Alert } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
+import { fetch } from "expo/fetch";
+import { File } from "expo-file-system";
 
-const server = "http://192.168.0.42:3000/health";
+const server = "http://192.168.0.42:3000";
 
 export default function App() {
   const [loading, setLoading] = useState(true);
   const [backend, setBackend] = useState("");
   const [error, setError] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadResult, setUploadResult] = useState("");
 
   async function preparePhoto(uri: string) {
     try {
@@ -24,6 +28,7 @@ export default function App() {
         format: SaveFormat.JPEG,
       });
       setPhoto(saved.uri);
+      setUploadResult("");
     } catch (err) {
       console.log(err);
       Alert.alert(
@@ -55,13 +60,41 @@ export default function App() {
     await preparePhoto(result.assets[0].uri);
   }
 
+  async function uploadPhoto() {
+    if (!photo) return;
+    setUploading(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch(`${server}/photos`, {
+        method: "POST",
+        headers: { "Content-Type": "image/jpeg" },
+        body: new File(photo),
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        throw new Error(`Server responded with ${response.status}`);
+      }
+      const data = await response.json();
+      setUploadResult(`Backend received ${data.receivedBytes} bytes`);
+    } catch (err) {
+      console.log(err);
+      Alert.alert("An error occurred", "Failed to upload photo");
+    } finally {
+      clearTimeout(timer);
+      setUploading(false);
+    }
+  }
+
   useEffect(() => {
     async function getBackend() {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
 
       try {
-        const response = await fetch(server, { signal: controller.signal });
+        const response = await fetch(`${server}/health`, {
+          signal: controller.signal,
+        });
         if (!response.ok) {
           throw new Error(`Server responded with ${response.status}`);
         }
@@ -88,8 +121,16 @@ export default function App() {
       <Button title="Choose Image" onPress={pickImage} />
       <Button title="Take a new photo" onPress={takePhoto} />
       {photo && (
+        <>
         <Image source={{ uri: photo }} style={{ width: 300, height: 300 }} />
-      )}
+        <Button 
+          title={uploading ? "Scanning..." : "Upload Photo"} 
+          onPress={uploadPhoto}
+          disabled={uploading}
+          />
+        <Text>{uploadResult}</Text>
+      </>
+    )}
       <StatusBar style="auto" />
     </View>
   );
