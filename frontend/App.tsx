@@ -76,7 +76,7 @@ export default function App() {
         throw new Error(`Server responded with ${response.status}`);
       }
       const data = await response.json();
-      setUploadResult(`Backend received ${data.receivedBytes} bytes`);
+      setUploadResult(data.answer);
     } catch (err) {
       console.log(err);
       Alert.alert("An error occurred", "Failed to upload photo");
