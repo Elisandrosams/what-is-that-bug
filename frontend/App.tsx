@@ -1,6 +1,6 @@
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View, Button, Image, Alert } from "react-native";
+import { StyleSheet, Text, View, Button, Image, Alert, ScrollView } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { fetch } from "expo/fetch";
@@ -114,7 +114,7 @@ export default function App() {
   }, []);
 
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={styles.container}>
       <Text>hey look bugs!</Text>
       <Text>
         Backend: {loading ? "checking status" : error ? error : backend}
@@ -133,14 +133,15 @@ export default function App() {
       </>
     )}
       <StatusBar style="auto" />
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: "#fff",
+    flexGrow: 1,
+    paddingVertical: 12,
+    backgroundColor: "#90b1f7",
     alignItems: "center",
     justifyContent: "center",
   },
