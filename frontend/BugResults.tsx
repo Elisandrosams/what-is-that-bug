@@ -12,7 +12,12 @@ export type BugResult = {
     facts: string[];
   }[];
 };
-
+export const confidenceLabels = {
+    high: "Very likely",
+    medium: "Possibly",
+    low: "Just a guess",
+  };
+  
 export default function BugResults({ result }: { result: BugResult }) {
   if (!result.bugFound || result.matches.length === 0) {
     return (
@@ -23,11 +28,7 @@ export default function BugResults({ result }: { result: BugResult }) {
   }
 
   const notSure = result.matches[0].confidence === "low";
-  const confidenceLabels = {
-    high: "Very likely",
-    medium: "Possibly",
-    low: "Just a guess",
-  };
+  
 
   return (
     <View>

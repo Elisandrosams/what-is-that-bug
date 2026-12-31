@@ -1,13 +1,21 @@
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View, Button, Image, Alert, ScrollView } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+  Button,
+  Image,
+  Alert,
+  ScrollView,
+} from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { fetch } from "expo/fetch";
 import { File } from "expo-file-system";
 import BugResults, { type BugResult } from "./BugResults";
-
-const server = "http://192.168.0.42:3000";
+import { server } from "./config";
+import Bugs from "./History";
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -16,6 +24,7 @@ export default function App() {
   const [photo, setPhoto] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadResult, setUploadResult] = useState<BugResult | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
 
   async function preparePhoto(uri: string) {
     try {
@@ -123,15 +132,21 @@ export default function App() {
       <Button title="Take a new photo" onPress={takePhoto} />
       {photo && (
         <>
-        <Image source={{ uri: photo }} style={{ width: 300, height: 300 }} />
-        <Button 
-          title={uploading ? "Scanning..." : "Upload Photo"} 
-          onPress={uploadPhoto}
-          disabled={uploading}
+          <Image source={{ uri: photo }} style={{ width: 300, height: 300 }} />
+          <Button
+            title={uploading ? "Scanning..." : "Upload Photo"}
+            onPress={uploadPhoto}
+            disabled={uploading}
           />
-        {uploadResult && <BugResults result={uploadResult} />}
-      </>
-    )}
+
+          {uploadResult && <BugResults result={uploadResult} />}
+        </>
+      )}
+      <Button
+        title={showHistory ? "Hide history" : "Show history"}
+        onPress={() => setShowHistory(!showHistory)}
+      />
+      {showHistory && <Bugs />}
       <StatusBar style="auto" />
     </ScrollView>
   );
