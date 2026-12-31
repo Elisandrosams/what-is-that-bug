@@ -1,6 +1,6 @@
 import express, { type Express, type Request, type Response } from "express";
 import { identifyBug } from "./identify.ts";
-import { saveBug, getHistory } from "./db.ts";
+import { saveBug, getHistory, getBug } from "./db.ts";
 
 const app: Express = express();
 const port = 3000;
@@ -42,6 +42,25 @@ app.get("/history", async (req: Request, res: Response) => {
   } catch (err) {
     console.log(err);
     res.status(500).json({ error: "Could not load history"})
+  }
+});
+
+app.get("/history/:id", async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ error: "The id must be a whole number" });
+    return;
+  }
+  try {
+    const result = await getBug(id);
+    if (!result) {
+      res.status(404).json({ error: "Bug not found" });
+      return;
+    }
+    res.json({ result });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ error: "Could not load that bug" });
   }
 });
 
