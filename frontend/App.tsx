@@ -5,6 +5,7 @@ import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { fetch } from "expo/fetch";
 import { File } from "expo-file-system";
+import BugResults, { type BugResult } from "./BugResults";
 
 const server = "http://192.168.0.42:3000";
 
@@ -14,7 +15,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [uploadResult, setUploadResult] = useState("");
+  const [uploadResult, setUploadResult] = useState<BugResult | null>(null);
 
   async function preparePhoto(uri: string) {
     try {
@@ -28,7 +29,7 @@ export default function App() {
         format: SaveFormat.JPEG,
       });
       setPhoto(saved.uri);
-      setUploadResult("");
+      setUploadResult(null);
     } catch (err) {
       console.log(err);
       Alert.alert(
@@ -76,7 +77,7 @@ export default function App() {
         throw new Error(`Server responded with ${response.status}`);
       }
       const data = await response.json();
-      setUploadResult(JSON.stringify(data.answer, null, 2));
+      setUploadResult(data.answer);
     } catch (err) {
       console.log(err);
       Alert.alert("An error occurred", "Failed to upload photo");
@@ -128,7 +129,7 @@ export default function App() {
           onPress={uploadPhoto}
           disabled={uploading}
           />
-        <Text>{uploadResult}</Text>
+        <Text>{uploadResult && <BugResults result={uploadResult} />}</Text>
       </>
     )}
       <StatusBar style="auto" />
