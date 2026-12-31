@@ -1,6 +1,6 @@
 import express, { type Express, type Request, type Response } from "express";
 import { identifyBug } from "./identify.ts";
-import { saveBug } from "./db.ts";
+import { saveBug, getHistory } from "./db.ts";
 
 const app: Express = express();
 const port = 3000;
@@ -34,6 +34,16 @@ app.post(
     }
   },
 );
+
+app.get("/history", async (req: Request, res: Response) => {
+  try {
+    const history = await getHistory();
+    res.json({ history });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ error: "Could not load history"})
+  }
+});
 
 app.listen(port, () => {
   console.log(`What is that bug is listening on port ${port}`);

@@ -15,3 +15,10 @@ export async function saveBug(result: BugResult) {
         [top.commonName, top.confidence, result],
     );
 }
+
+export async function getHistory() {
+    const { rows } = await pool.query(
+        "SELECT id, common_name, confidence, created_at FROM identifications ORDER BY created_at DESC LIMIT 50"
+    );
+    return rows;
+}
