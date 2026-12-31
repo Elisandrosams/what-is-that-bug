@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { Text, View, Alert, Button, Pressable, StyleSheet } from "react-native";
 import { server } from "./config";
-import { confidenceLabels } from "./BugResults";
+import BugResults, { confidenceLabels, type BugResult } from "./BugResults";
 
 type History = {
   id: number;
@@ -14,6 +14,7 @@ export default function Bugs() {
   const [items, setItems] = useState<History[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selected, setSelected] = useState<BugResult | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -33,18 +34,55 @@ export default function Bugs() {
     load();
   }, []);
 
+  async function openHistory(id: number) {
+    try {
+      const response = await fetch(`${server}/history/${id}`);
+      if (!response.ok)
+        throw new Error(`Server responded with ${response.status}`);
+      const data = await response.json();
+      setSelected(data.result);
+    } catch (err) {
+      console.log(err);
+      Alert.alert("An error occurred", "Could not open that bug");
+    }
+  }
+
   if (loading) return <Text>Loading your recent bugs...</Text>;
   if (error) return <Text>{error}</Text>;
   if (items.length === 0) return <Text>No bugs yet.</Text>;
+  if (selected) {
+    return (
+      <View>
+        <Button title="Back to list" onPress={() => setSelected(null)} />
+        <BugResults result={selected} />
+      </View>
+    );
+  }
 
   return (
     <View>
       {items.map((item) => (
-        <View key={item.id}>
-          <Text>{item.common_name} ({confidenceLabels[item.confidence]})</Text>
+        <Pressable
+          key={item.id}
+          onPress={() => openHistory(item.id)}
+          style={styles.card}
+        >
+          <Text style={styles.commonName}>
+            {item.common_name} ({confidenceLabels[item.confidence]})
+          </Text>
           <Text>{new Date(item.created_at).toLocaleDateString()}</Text>
-        </View>
+        </Pressable>
       ))}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  card: {
+    padding: 12,
+    marginBottom: 8,
+    borderRadius: 8,
+    backgroundColor: "#f2f2f2",
+  },
+  commonName: { fontSize: 18, fontWeight: "bold", textAlign: "center" },
+});
