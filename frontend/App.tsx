@@ -129,7 +129,7 @@ export default function App() {
           onPress={uploadPhoto}
           disabled={uploading}
           />
-        <Text>{uploadResult && <BugResults result={uploadResult} />}</Text>
+        {uploadResult && <BugResults result={uploadResult} />}
       </>
     )}
       <StatusBar style="auto" />
