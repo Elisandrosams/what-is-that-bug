@@ -1,5 +1,6 @@
 import express, { type Express, type Request, type Response } from "express";
 import { identifyBug } from "./identify.ts";
+import { saveBug } from "./db.ts";
 
 const app: Express = express();
 const port = 3000;
@@ -18,10 +19,18 @@ app.post(
     }
     try {
       const answer = await identifyBug(req.body);
+      try {
+        await saveBug(answer);
+      } catch (err) {
+        console.log("could not save to history", err);
+      }
+
       res.json({ answer });
     } catch (err) {
       console.log(err);
-      res.status(502).json({ error: "Could not identify that small creeping thing" });
+      res
+        .status(502)
+        .json({ error: "Could not identify that small creeping thing" });
     }
   },
 );

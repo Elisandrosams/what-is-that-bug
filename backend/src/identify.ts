@@ -54,7 +54,7 @@ const bugSchema = {
   required: ["bugFound", "features", "matches"],
 };
 
-type BugResult = {
+export type BugResult = {
   bugFound: boolean;
   features: string[];
   matches: {
