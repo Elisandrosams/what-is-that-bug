@@ -8,6 +8,8 @@ export type BugResult = {
     scientificName: string;
     fictionalSource: string | null;
     confidence: "high" | "medium" | "low";
+    commonPest: boolean;
+    facts: string[];
   }[];
 };
 
@@ -21,39 +23,57 @@ export default function BugResults({ result }: { result: BugResult }) {
   }
 
   const notSure = result.matches[0].confidence === "low";
+  const confidenceLabels = {
+    high: "Very likely",
+    medium: "Possibly",
+    low: "Just a guess",
+  };
 
   return (
     <View>
-      <Text style={styles.heading}>
-        {notSure ? "Hmmm I'm not sure, but it could be:" : "This looks like:"}
-      </Text>
-      {result.matches.map((match) => (
-        <View key={match.commonName} style={styles.card}>
-          <Text style={styles.commonName}>
-            {match.commonName} ({match.confidence})
-          </Text>
-          <Text style={styles.scientificName}>{match.scientificName}</Text>
-          {match.fictionalSource && <Text>From: {match.fictionalSource}</Text>}
-        </View>
-      ))}
       <View style={styles.card}>
-        <Text style={styles.heading}>What I noticed:</Text>
+        <Text style={styles.heading}>Features I noticed:</Text>
         {result.features.map((feature) => (
           <Text key={feature}>• {feature}</Text>
         ))}
       </View>
+      <Text style={styles.heading}>
+        {notSure ? "Hmmm I'm not sure, but it could be:" : "This could be:"}
+      </Text>
+      {result.matches.map((match) => (
+        <View key={match.commonName} style={styles.card}>
+          <Text style={styles.commonName}>
+            {match.commonName} ({confidenceLabels[match.confidence]})
+          </Text>
+          <Text style={styles.scientificName}>{match.scientificName}</Text>
+          {match.fictionalSource && <Text>From: {match.fictionalSource}</Text>}
+          {match.commonPest ? (
+            <Text>Widely considered a pest</Text>
+          ) : (
+            <Text>Not usually a pest</Text>
+          )}
+          {match.facts.map((fact) => (
+            <Text key={fact}>• {fact}</Text>
+          ))}
+        </View>
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: 16, fontWeight: "bold", marginBottom: 4 },
+  heading: {
+    fontSize: 16,
+    fontWeight: "bold",
+    marginBottom: 4,
+    textAlign: "center",
+  },
   card: {
     padding: 12,
     marginBottom: 8,
     borderRadius: 8,
     backgroundColor: "#f2f2f2",
   },
-  commonName: { fontSize: 18, fontWeight: "bold" },
-  scientificName: { fontStyle: "italic" },
+  commonName: { fontSize: 18, fontWeight: "bold", textAlign: "center" },
+  scientificName: { fontStyle: "italic", textAlign: "center" },
 });

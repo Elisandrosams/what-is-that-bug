@@ -23,13 +23,30 @@ const bugSchema = {
             type: ["string", "null"],
             description: "the origin of this bug if it is fictional, or null if it is not"
           },
-          confidence: { type: "string", enum: ["high", "medium", "low"] },
+          confidence: { 
+            type: "string", 
+            enum: ["high", "medium", "low"],
+            description: "Judge each match individually. high: key features are clearly visible and fit this bug. medium: it fits, but similar bugs are possible. low: the photo is unclear or this is mostly a guess, even for the top match",
+          },
+          commonPest: { 
+            type: "boolean",
+            description: "true if widely considered a household or garden pest."
+          },
+          facts: {
+            type: "array",
+            maxItems: 3,
+            items: { type: "string" },
+            description: "list 2 or 3 interesting unique facts. Never give safety advice, do not say if it is safe to touch or not, do not say if it is venomous or poisonous, do not give bite or sting advice."
+          }
+
         },
         required: [
           "commonName",
           "scientificName",
           "fictionalSource",
           "confidence",
+          "facts",
+          "commonPest",
         ],
       },
     },
@@ -44,6 +61,8 @@ type BugResult = {
     commonName: string;
     scientificName: string;
     fictionalSource: string | null;
+    commonPest: boolean;
+    facts: string[];
     confidence: "high" | "medium" | "low";
   }[];
 };
