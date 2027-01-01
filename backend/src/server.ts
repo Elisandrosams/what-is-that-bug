@@ -1,6 +1,7 @@
 import express, { type Express, type Request, type Response } from "express";
 import { identifyBug } from "./identify.ts";
 import { saveBug, getHistory, getBug } from "./db.ts";
+import { savePhoto } from "./storage.ts";
 
 const app: Express = express();
 const port = 3000;
@@ -20,7 +21,11 @@ app.post(
     try {
       const answer = await identifyBug(req.body);
       try {
-        await saveBug(answer);
+        if (answer.bugFound && answer.matches.length > 0) {
+          const path =await savePhoto(req.body);
+          console.log("photo saved", path);
+          await saveBug(answer, path);
+        }
       } catch (err) {
         console.log("could not save to history", err);
       }
@@ -41,7 +46,7 @@ app.get("/history", async (req: Request, res: Response) => {
     res.json({ history });
   } catch (err) {
     console.log(err);
-    res.status(500).json({ error: "Could not load history"})
+    res.status(500).json({ error: "Could not load history" });
   }
 });
 

@@ -6,13 +6,13 @@ const pool = new Pool({
     ssl: { rejectUnauthorized: false },
 });
 
-export async function saveBug(result: BugResult) {
+export async function saveBug(result: BugResult, filePath: string) {
     const top = result.matches[0];
     if (!result.bugFound || !top) return;
 
     await pool.query(
-        "INSERT INTO identifications (common_name, confidence, result) VALUES ($1, $2, $3)",
-        [top.commonName, top.confidence, result],
+        "INSERT INTO identifications (common_name, confidence, result, photo_path) VALUES ($1, $2, $3, $4)",
+        [top.commonName, top.confidence, result, filePath],
     );
 }
 

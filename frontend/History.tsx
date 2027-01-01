@@ -18,8 +18,12 @@ export default function Bugs() {
 
   useEffect(() => {
     async function load() {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
       try {
-        const response = await fetch(`${server}/history`);
+        const response = await fetch(`${server}/history`, {
+          signal: controller.signal,
+        });
         if (!response.ok)
           throw new Error(`Server responded with ${response.status}`);
         const data = await response.json();
@@ -29,14 +33,19 @@ export default function Bugs() {
         setError("Could not load history");
       } finally {
         setLoading(false);
+        clearTimeout(timer);
       }
     }
     load();
   }, []);
 
   async function openHistory(id: number) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
     try {
-      const response = await fetch(`${server}/history/${id}`);
+      const response = await fetch(`${server}/history/${id}`, {
+        signal: controller.signal,
+      });
       if (!response.ok)
         throw new Error(`Server responded with ${response.status}`);
       const data = await response.json();
@@ -44,6 +53,8 @@ export default function Bugs() {
     } catch (err) {
       console.log(err);
       Alert.alert("An error occurred", "Could not open that bug");
+    } finally {
+      clearTimeout(timer);
     }
   }
 
