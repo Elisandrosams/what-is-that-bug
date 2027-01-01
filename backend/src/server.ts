@@ -6,6 +6,7 @@ import { rateLimit } from "express-rate-limit";
 
 const app: Express = express();
 const port = 3000;
+
 const photoLimiter = rateLimit({
   windowMs: 60000,
   limit: 3,
@@ -13,6 +14,7 @@ const photoLimiter = rateLimit({
   legacyHeaders: false,
   message: {"error": "Too many uploads, please try again later."}
 });
+
 const allPhotosLimiter = rateLimit({
   windowMs: 60000,
   limit: 5,
