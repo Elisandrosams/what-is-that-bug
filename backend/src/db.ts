@@ -18,7 +18,7 @@ export async function saveBug(result: BugResult, filePath: string) {
 
 export async function getHistory() {
     const { rows } = await pool.query(
-        "SELECT id, common_name, confidence, created_at FROM identifications ORDER BY created_at DESC LIMIT 50"
+        "SELECT id, common_name, confidence, created_at, photo_path FROM identifications ORDER BY created_at DESC LIMIT 50"
     );
     return rows;
 }

@@ -16,6 +16,7 @@ type History = {
   common_name: string;
   confidence: "high" | "medium" | "low";
   created_at: string;
+  photoUrl: string | null;
 };
 
 export default function Bugs() {
@@ -89,6 +90,7 @@ export default function Bugs() {
           onPress={() => openHistory(item.id)}
           style={styles.card}
         >
+          {item.photoUrl && <Image source={{ uri: item.photoUrl }} style={styles.thumbnail} />}
           <Text style={styles.commonName}>
             {item.common_name} ({confidenceLabels[item.confidence]})
           </Text>
@@ -108,4 +110,5 @@ const styles = StyleSheet.create({
   },
   commonName: { fontSize: 18, fontWeight: "bold", textAlign: "center" },
   photo: { width: 300, height: 300, alignSelf: "center", borderRadius: 8 },
+  thumbnail: { width: 80, height: 80, alignSelf: "center", borderRadius: 4 }
 });

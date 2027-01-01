@@ -43,7 +43,13 @@ app.post(
 app.get("/history", async (req: Request, res: Response) => {
   try {
     const history = await getHistory();
-    res.json({ history });
+    const withLinks = await Promise.all(
+      history.map(async (item) => ({
+        ...item,
+        photoUrl: await getPhotoUrl(item.photo_path)
+      }))
+    )
+    res.json({ history: withLinks });
   } catch (err) {
     console.log(err);
     res.status(500).json({ error: "Could not load history" });
