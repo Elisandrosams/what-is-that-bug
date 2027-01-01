@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { Text, View, Alert, Button, Pressable, StyleSheet } from "react-native";
+import {
+  Text,
+  View,
+  Alert,
+  Button,
+  Pressable,
+  StyleSheet,
+  Image,
+} from "react-native";
 import { server } from "./config";
 import BugResults, { confidenceLabels, type BugResult } from "./BugResults";
 
@@ -15,6 +23,7 @@ export default function Bugs() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<BugResult | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -50,6 +59,7 @@ export default function Bugs() {
         throw new Error(`Server responded with ${response.status}`);
       const data = await response.json();
       setSelected(data.result);
+      setPhotoUrl(data.photoUrl);
     } catch (err) {
       console.log(err);
       Alert.alert("An error occurred", "Could not open that bug");
@@ -65,6 +75,7 @@ export default function Bugs() {
     return (
       <View>
         <Button title="Back to list" onPress={() => setSelected(null)} />
+        {photoUrl && <Image source={{ uri: photoUrl }} style={styles.photo} />}
         <BugResults result={selected} />
       </View>
     );
@@ -96,4 +107,5 @@ const styles = StyleSheet.create({
     backgroundColor: "#f2f2f2",
   },
   commonName: { fontSize: 18, fontWeight: "bold", textAlign: "center" },
+  photo: { width: 300, height: 300, alignSelf: "center", borderRadius: 8 },
 });
