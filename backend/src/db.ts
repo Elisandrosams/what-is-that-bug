@@ -25,8 +25,8 @@ export async function getHistory() {
 
 export async function getBug(id: number) {
   const { rows } = await pool.query(
-    "SELECT result FROM identifications WHERE id = $1",
+    "SELECT result, photo_path FROM identifications WHERE id = $1",
     [id],
   );
-  return rows[0]?.result ?? null;
+  return rows[0] ?? null;
 }

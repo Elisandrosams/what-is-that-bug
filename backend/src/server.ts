@@ -1,7 +1,7 @@
 import express, { type Express, type Request, type Response } from "express";
 import { identifyBug } from "./identify.ts";
 import { saveBug, getHistory, getBug } from "./db.ts";
-import { savePhoto } from "./storage.ts";
+import { savePhoto, getPhotoUrl } from "./storage.ts";
 
 const app: Express = express();
 const port = 3000;
@@ -57,12 +57,13 @@ app.get("/history/:id", async (req: Request, res: Response) => {
     return;
   }
   try {
-    const result = await getBug(id);
-    if (!result) {
+    const bug = await getBug(id);
+    if (!bug) {
       res.status(404).json({ error: "Bug not found" });
       return;
     }
-    res.json({ result });
+    const photoUrl = await getPhotoUrl(bug.photo_path);
+    res.json({ result: bug.result, photoUrl });
   } catch (err) {
     console.log(err);
     res.status(500).json({ error: "Could not load that bug" });

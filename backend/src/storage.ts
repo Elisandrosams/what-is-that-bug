@@ -12,3 +12,15 @@ export async function savePhoto(file: Buffer) {
   if (error) throw error;
   return path;
 }
+
+export async function getPhotoUrl(path: string | null) {
+    if (!path) return null;
+    const { data, error } = await supabase.storage
+    .from("bug-photos")
+    .createSignedUrl(path, 3600);
+    if (error) {
+        console.log("could not create link", error)
+        return null;
+    }
+    return data.signedUrl;
+}
