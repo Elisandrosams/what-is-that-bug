@@ -2,9 +2,25 @@ import express, { type Express, type Request, type Response } from "express";
 import { identifyBug } from "./identify.ts";
 import { saveBug, getHistory, getBug } from "./db.ts";
 import { savePhoto, getPhotoUrl } from "./storage.ts";
+import { rateLimit } from "express-rate-limit";
 
 const app: Express = express();
 const port = 3000;
+const photoLimiter = rateLimit({
+  windowMs: 60000,
+  limit: 3,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {"error": "Too many uploads, please try again later."}
+});
+const allPhotosLimiter = rateLimit({
+  windowMs: 60000,
+  limit: 5,
+  keyGenerator: () => "all",
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {"error": "Temporarily busy, try again later."}
+});
 
 app.get("/health", (req: Request, res: Response) => {
   res.json({ status: "ok" });
@@ -12,6 +28,8 @@ app.get("/health", (req: Request, res: Response) => {
 
 app.post(
   "/photos",
+  photoLimiter,
+  allPhotosLimiter,
   express.raw({ type: "image/jpeg", limit: "5mb" }),
   async (req: Request, res: Response) => {
     if (!Buffer.isBuffer(req.body)) {

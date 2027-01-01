@@ -82,6 +82,11 @@ export default function App() {
         body: new File(photo),
         signal: controller.signal,
       });
+      if (response.status === 429) {
+        const data = await response.json();
+        Alert.alert("An error occurred", data.error);
+        return;
+      }
       if (!response.ok) {
         throw new Error(`Server responded with ${response.status}`);
       }
