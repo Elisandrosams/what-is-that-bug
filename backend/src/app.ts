@@ -29,10 +29,6 @@ app.get("/health", (req: Request, res: Response) => {
   res.json({ status: "ok" });
 });
 
-app.get("/ip", (req: Request, res: Response) => {
-  res.json({ ip: req.ip });
-});
-
 app.post(
   "/photos",
   photoLimiter,
