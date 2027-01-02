@@ -36,6 +36,7 @@ If the photo is unclear the app tells you it is unsure and that it is guessing a
 4. Open frontend/config.ts and change the address to your own computer's IP.
 5. Run `npm install` in both folders, then `npm run dev` in the backend folder and `npm start` in the frontend folder.
 6. Install Expo Go on your phone and use the same Wi-Fi as the computer.
+7. Run `npm test` in the backend folder.
 
 ## Decisions I made
 
