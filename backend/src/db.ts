@@ -1,9 +1,11 @@
 import { Pool } from "pg";
 import type { BugResult } from "./identify.ts"
+import { readFileSync } from "node:fs";
 
+const ca = readFileSync(new URL("../certs/prod-ca-2021.crt", import.meta.url), "utf8");
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
-    ssl: { rejectUnauthorized: false },
+    ssl: { ca: ca },
 });
 
 export async function saveBug(result: BugResult, filePath: string) {

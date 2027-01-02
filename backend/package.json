@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --env-file=.env.test --test",
     "dev": "node --watch --env-file=.env src/server.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "start": "node src/server.ts"
   },
   "keywords": [],
   "type": "module",
