@@ -5,7 +5,7 @@ import { savePhoto, getPhotoUrl } from "./storage.ts";
 import { rateLimit } from "express-rate-limit";
 
 const app: Express = express();
-app.set("trust proxy", 1);
+app.set("trust proxy", 2);
 
 
 const photoLimiter = rateLimit({
