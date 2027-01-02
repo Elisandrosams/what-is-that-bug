@@ -5,6 +5,7 @@ import { savePhoto, getPhotoUrl } from "./storage.ts";
 import { rateLimit } from "express-rate-limit";
 
 const app: Express = express();
+app.set("trust proxy", 1);
 
 
 const photoLimiter = rateLimit({
@@ -26,6 +27,10 @@ const allPhotosLimiter = rateLimit({
 
 app.get("/health", (req: Request, res: Response) => {
   res.json({ status: "ok" });
+});
+
+app.get("/ip", (req: Request, res: Response) => {
+  res.json({ ip: req.ip });
 });
 
 app.post(
