@@ -30,13 +30,42 @@ If the photo is unclear the app tells you it is unsure and that it is guessing a
 
 ## Running it locally
 
-1. Create a Gemini API key and a Supabase project.
-2. In Supabase run backend/schema.sql and create a private storage bucket named `bug-photos`.
-3. Create backend/.env with your GEMINI_API_KEY, DATABASE_URL, SUPABASE_URL and SUPABASE_SECRET_KEY
-4. Open frontend/config.ts and change the address to your own computer's IP.
-5. Run `npm install` in both folders, then `npm run dev` in the backend folder and `npm start` in the frontend folder.
-6. Install Expo Go on your phone and use the same Wi-Fi as the computer.
-7. Run `npm test` in the backend folder.
+You need Node 24 or newer.
+Install Expo Go on your phone and use the same Wi-Fi as the computer.
+
+Variables for your backend/.env file
+
+| Variable              | Where to find it |
+|---|---|
+| `GEMINI_API_KEY`      | Google AI Studio |
+| `DATABASE_URL`        | Supabase: the database connection string |
+| `SUPABASE_URL`        | Supabase: the project URL |
+| `SUPABASE_SECRET_KEY` | Supabase: the secret API key |
+
+### Backend
+
+1. Clone this repo.
+2. Create a Gemini API key and a Supabase project.
+3. In Supabase run `backend/schema.sql` and create a private storage bucket named `bug-photos`.
+4. Create `backend/.env` with your `GEMINI_API_KEY`, `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_SECRET_KEY` using the table above.
+5. Run `npm install` then `npm test` and lastly `npm run dev` in the backend folder.
+6. Test the backend server by opening `http://localhost:3000/health` you should see `{"status":"ok"}`.
+
+### Frontend
+
+1. Create `frontend/.env` and set `EXPO_PUBLIC_URL` to your backend's address, such as `http://<your computer's IP>:3000`.
+2. Run `npm install` then `npm start` in the frontend folder.
+3. Scan the QR code with your phone.
+
+## Deployment
+
+1. Create a Web Service on Render from the repo with `backend/` as the root directory
+2. Set the build command to `npm install` and the start command to `npm start`. 
+3. Give Render your variables from `backend/.env` when prompted and include `NODE_VERSION` set to `26` as an additional variable.
+4. Set `EXPO_PUBLIC_URL` in `frontend/.env` to the Render address and restart Expo 
+
+The backend folder runs on Render and your secret keys are set in Render's dashboard. On the free plan the server sleeps when idle so the first request may take up to a minute.  
+
 
 ## Decisions I made
 

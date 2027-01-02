@@ -1,1 +1,2 @@
-export const server = "http://192.168.0.42:3000";
+export const server = process.env.EXPO_PUBLIC_URL;
+export const requestTimeout = 90000;

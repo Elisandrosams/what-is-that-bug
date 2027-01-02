@@ -8,7 +8,7 @@ import {
   StyleSheet,
   Image,
 } from "react-native";
-import { server } from "./config";
+import { server, requestTimeout } from "./config";
 import BugResults, { confidenceLabels, type BugResult } from "./BugResults";
 
 type History = {
@@ -29,7 +29,7 @@ export default function Bugs() {
   useEffect(() => {
     async function load() {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 10000);
+      const timer = setTimeout(() => controller.abort(), requestTimeout);
       try {
         const response = await fetch(`${server}/history`, {
           signal: controller.signal,
@@ -51,7 +51,7 @@ export default function Bugs() {
 
   async function openHistory(id: number) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
+    const timer = setTimeout(() => controller.abort(), requestTimeout);
     try {
       const response = await fetch(`${server}/history/${id}`, {
         signal: controller.signal,

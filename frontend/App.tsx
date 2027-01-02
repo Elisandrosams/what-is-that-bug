@@ -14,7 +14,7 @@ import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { fetch } from "expo/fetch";
 import { File } from "expo-file-system";
 import BugResults, { type BugResult } from "./BugResults";
-import { server } from "./config";
+import { server, requestTimeout } from "./config";
 import Bugs from "./History";
 
 export default function App() {
@@ -74,7 +74,7 @@ export default function App() {
     if (!photo) return;
     setUploading(true);
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 30000);
+    const timer = setTimeout(() => controller.abort(), requestTimeout);
     try {
       const response = await fetch(`${server}/photos`, {
         method: "POST",
@@ -104,7 +104,7 @@ export default function App() {
   useEffect(() => {
     async function getBackend() {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
+      const timer = setTimeout(() => controller.abort(), requestTimeout);
 
       try {
         const response = await fetch(`${server}/health`, {
@@ -131,7 +131,8 @@ export default function App() {
     <ScrollView contentContainerStyle={styles.container}>
       <Text>hey look bugs!</Text>
       <Text>
-        Backend: {loading ? "checking status" : error ? error : backend}
+        Backend:{" "}
+        {loading ? "Rousing the robots please give them a minute" : error ? error : backend}
       </Text>
       <Button title="Choose Image" onPress={pickImage} />
       <Button title="Take a new photo" onPress={takePhoto} />
